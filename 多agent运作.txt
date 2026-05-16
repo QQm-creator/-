@@ -1,0 +1,84 @@
+"""
+multi_agent_demo.py
+多 Agent 协作示例
+场景：自动化内容分析与报告生成
+三个 Agent：
+1. DataAgent - 抓取和整理数据
+2. AnalysisAgent - 分析、分类、生成优化建议
+3. ReportAgent - 汇总分析结果，生成最终报告
+"""
+
+from typing import List, Dict
+
+# -------------------------------
+# 模拟数据源
+documents = [
+    "项目A代码提交，存在重复逻辑，需优化",
+    "项目B文档整理完成，结构不规范",
+    "项目C存在技术债，影响性能",
+    "项目D提交代码符合规范，无需修改",
+]
+
+# -------------------------------
+# Agent 1: 数据抓取与整理
+class DataAgent:
+    def fetch_documents(self) -> List[Dict]:
+        # 模拟抓取数据并结构化
+        structured_docs = []
+        for doc in documents:
+            structured_docs.append({"content": doc, "length": len(doc)})
+        return structured_docs
+
+# -------------------------------
+# Agent 2: 分析与优化建议
+class AnalysisAgent:
+    def analyze(self, docs: List[Dict]) -> List[Dict]:
+        results = []
+        for doc in docs:
+            # 模拟长链推理判断问题严重程度
+            if "不规范" in doc["content"] or "技术债" in doc["content"]:
+                severity = "高"
+                suggestion = "重构并优化"
+            elif "重复逻辑" in doc["content"]:
+                severity = "中"
+                suggestion = "合并逻辑"
+            else:
+                severity = "低"
+                suggestion = "无需修改"
+            results.append({
+                "content": doc["content"],
+                "severity": severity,
+                "suggestion": suggestion
+            })
+        return results
+
+# -------------------------------
+# Agent 3: 汇总与生成报告
+class ReportAgent:
+    def generate_report(self, analysis_results: List[Dict]) -> str:
+        report = "=== 自动生成报告 ===\n"
+        for item in analysis_results:
+            report += f"内容: {item['content']}\n"
+            report += f"问题等级: {item['severity']}\n"
+            report += f"建议: {item['suggestion']}\n"
+            report += "-"*30 + "\n"
+        return report
+
+# -------------------------------
+# 系统运行
+if __name__ == "__main__":
+    data_agent = DataAgent()
+    analysis_agent = AnalysisAgent()
+    report_agent = ReportAgent()
+
+    # Step 1: 数据抓取
+    docs = data_agent.fetch_documents()
+    print("数据抓取完成，共抓取 {} 条文档\n".format(len(docs)))
+
+    # Step 2: 分析与建议
+    analysis_results = analysis_agent.analyze(docs)
+    print("分析完成\n")
+
+    # Step 3: 汇总报告
+    report = report_agent.generate_report(analysis_results)
+    print(report)
